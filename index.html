@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 1st Monthsary! 💕</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff758f;
+            --dark-pink: #c9184a;
+            --pastel-bg: #ffccd5;
+            --light-pink: #fff0f3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec 0%, var(--pastel-bg) 100%);
+            margin: 0;
+            padding: 40px 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* INTRO SCREEN OVERLAY */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffe5ec 0%, var(--pastel-bg) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-title {
+            font-family: 'Sacramento', cursive;
+            font-size: 3rem;
+            color: var(--dark-pink);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Floating Hearts */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: var(--primary-pink);
+            opacity: 0.6;
+            animation: floatUp 4s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Main Glassmorphism Card */
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 40px 25px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 117, 143, 0.2);
+            width: 90%;
+            max-width: 440px;
+            text-align: center;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+            position: relative;
+        }
+
+        .card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-family: 'Sacramento', cursive;
+            font-size: 3.8rem;
+            color: var(--dark-pink);
+            margin: 0 0 5px 0;
+        }
+
+        .sub-title {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        /* FLOATING MUSIC BUTTON */
+        .music-toggle-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--pastel-bg);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+            z-index: 10;
+        }
+
+        .music-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* HIDDEN BOXES SYSTEM */
+        .gallery-wrapper, .video-wrapper {
+            display: none;
+            margin-top: 15px;
+            margin-bottom: 25px;
+            animation: slideDown 0.5s ease forwards;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 12px 12px 20px 12px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            max-width: 100%;
+            position: relative;
+        }
+
+        /* Slideshow Styling */
+        .mySlides {
+            display: none;
+        }
+
+        .mySlides img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        /* Video Styling */
+        .polaroid video {
+            width: 100%;
+            border-radius: 10px;
+            background-color: #000;
+        }
+
+        /* Arrows */
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: auto;
+            padding: 12px;
+            color: white;
+            background-color: rgba(255, 117, 143, 0.7);
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.3s ease;
+            border-radius: 50%;
+            user-select: none;
+            text-decoration: none;
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .prev { left: 20px; }
+        .next { right: 20px; }
+
+        .prev:hover, .next:hover {
+            background-color: var(--dark-pink);
+        }
+
+        .slide-counter, .caption {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 600;
+            margin-top: 12px;
+            letter-spacing: 1px;
+        }
+
+        .caption {
+            font-family: 'Sacramento', cursive;
+            font-size: 1.8rem;
+            color: var(--dark-pink);
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        /* Action Buttons */
+        .btn {
+            background: linear-gradient(45deg, var(--primary-pink), #ff8fa3);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 117, 143, 0.4);
+            transition: all 0.3s ease;
+            width: 80%;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 117, 143, 0.6);
+        }
+
+        .intro-btn {
+            font-size: 1.1rem;
+            padding: 18px 40px;
+            animation: bounce 2s infinite;
+            width: auto;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* HIDDEN LETTER BOX */
+        .letter-container {
+            display: none;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 20px;
+            border-left: 5px solid var(--primary-pink);
+            text-align: left;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            animation: slideDown 0.5s ease forwards;
+        }
+
+        .letter-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #4a4a4a;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade {
+            animation: fadeEffect 0.5s ease;
+        }
+
+        @keyframes fadeEffect {
+            from { opacity: 0.4; } 
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND AUDIO ELEMENT -->
+    <!-- PALITAN MO ITO: Pangalan ng music file mo (dapat nasa folder din) -->
+    <audio id="bgMusic" src="bg-music.mp3" loop></audio>
+
+    <!-- INTRO SCREEN -->
+    <div id="intro-screen">
+        <div class="intro-title">May surprise ako sa'yo, My Love... 🤫</div>
+        <button class="btn intro-btn" onclick="startSurprise()">Open Message 💌</button>
+    </div>
+
+    <!-- FLOATING HEARTS -->
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <!-- MAIN WEBSITE CONTENT -->
+    <div class="card" id="mainCard">
+        
+        <!-- Music Toggle Button Inside the Card -->
+        <button class="music-toggle-btn" id="musicBtn" onclick="toggleMusic()">🎵</button>
+
+        <h1>Happy Monthsary!</h1>
+        <div class="sub-title">Our 1st Month Together 💕</div>
+
+        <!-- GALLERY BUTTON -->
+        <button class="btn" onclick="toggleGallery()">Open Gallery 📸</button>
+
+        <!-- HIDDEN GALLERY SECTION (10 Pictures) -->
+        <div class="gallery-wrapper" id="galleryBox">
+            <div class="polaroid">
+                <div class="mySlides fade"><img src="pic1.jpg" alt="Memory 1"></div>
+                <div class="mySlides fade"><img src="pic2.jpg" alt="Memory 2"></div>
+                <div class="mySlides fade"><img src="pic3.jpg" alt="Memory 3"></div>
+                <div class="mySlides fade"><img src="pic4.jpg" alt="Memory 4"></div>
+                <div class="mySlides fade"><img src="pic5.jpg" alt="Memory 5"></div>
+                <div class="mySlides fade"><img src="pic6.jpg" alt="Memory 6"></div>
+                <div class="mySlides fade"><img src="pic7.jpg" alt="Memory 7"></div>
+                <div class="mySlides fade"><img src="pic8.jpg" alt="Memory 8"></div>
+                <div class="mySlides fade"><img src="pic9.jpg" alt="Memory 9"></div>
+                <div class="mySlides fade"><img src="pic10.jpg" alt="Memory 10"></div>
+
+                <!-- Navigation Arrows -->
+                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                <a class="next" onclick="plusSlides(1)">&#10095;</a>
+            </div>
+            <div class="slide-counter" id="counterIndicator">1 / 10</div>
+        </div>
+
+        <!-- VIDEO BUTTON -->
+        <button class="btn" onclick="toggleVideo()">Watch Our Video 🎥</button>
+
+        <!-- HIDDEN VIDEO SECTION -->
+        <div class="video-wrapper" id="videoBox">
+            <div class="polaroid">
+                <video src="our-video.mp4" controls playsinline></video>
+                <div class="caption">Our Sweet Moments 🎬</div>
+            </div>
+        </div>
+
+        <!-- LETTER BUTTON -->
+        <button class="btn" onclick="toggleLetter()">Read My Message 💌</button>
+
+        <!-- HIDDEN MESSAGE CONTAINER -->
+        <div class="letter-container" id="letterBox">
+            <div class="letter-text">
+                Hi love Happy 1st monthsary thank you dahil hindi ko expect na sasagutin moko nung araw na to at ilang months narin ako nag hintay para sagutin moko pero don't worry gagawin ko lahat love bilang magiging best boyfriend mo para mapasaya kita 
+                <br><br>
+                and lalo na si deb gagawin ko parin lahat para mapasaya ko din dedeb para macomfortable din sakin hanggang naging bonding kaming dalawa haha ayun lang magiging message ko 
+                <br><br>
+                and LOVE pagaling ka po and hihintayin kita pag uwi mo miss na kita gustong gusto na kita yakapin ng mahigpit as in mag iingat ka palagi i love you so much ❤️
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let slideIndex = 1;
+        let galleryInitialized = false;
+        const music = document.getElementById("bgMusic");
+        const musicBtn = document.getElementById("musicBtn");
+
+        // Intro Screen Transition & Play Music
+        function startSurprise() {
+            document.getElementById("intro-screen").classList.add("hidden");
+            document.getElementById("mainCard").classList.add("show");
+            setInterval(createHeart, 450);
+            
+            // Subukan patugtugin ang music pagka-click
+            music.play().catch(error => {
+                console.log("Autoplay context loading failed: ", error);
+            });
+        }
+
+        // Manual Play/Pause Toggle for Music
+        function toggleMusic() {
+            if (music.paused) {
+                music.play();
+                musicBtn.innerHTML = "🎵";
+            } else {
+                music.pause();
+                musicBtn.innerHTML = "🔇";
+            }
+        }
+
+        // Toggle Gallery
+        function toggleGallery() {
+            const gallery = document.getElementById("galleryBox");
+            if (gallery.style.display === "block") {
+                gallery.style.display = "none";
+            } else {
+                gallery.style.display = "block";
+                if (!galleryInitialized) {
+                    showSlides(slideIndex);
+                    galleryInitialized = true;
+                }
+                setTimeout(() => {
+                    gallery.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Toggle Video
+        function toggleVideo() {
+            const videoBox = document.getElementById("videoBox");
+            const videoElement = videoBox.querySelector("video");
+            
+            if (videoBox.style.display === "block") {
+                videoBox.style.display = "none";
+                videoElement.pause();
+            } else {
+                videoBox.style.display = "block";
+                // Kung nagpe-play ang background music, hihina ang volume para marinig ang video
+                music.volume = 0.2; 
+                setTimeout(() => {
+                    videoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Toggle Letter
+        function toggleLetter() {
+            const letter = document.getElementById("letterBox");
+            if (letter.style.display === "block") {
+                letter.style.display = "none";
+            } else {
+                letter.style.display = "block";
+                setTimeout(() => {
+                    letter.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Slideshow System
+        function plusSlides(n) {
+            showSlides(slideIndex += n);
+        }
+
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("mySlides");
+            let counter = document.getElementById("counterIndicator");
+            
+            if (n > slides.length) { slideIndex = 1 }    
+            if (n < 1) { slideIndex = slides.length }
+            
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";  
+            }
+            
+            slides[slideIndex-1].style.display = "block";  
+            counter.innerHTML = slideIndex + " / " + slides.length;
+        }
+
+        // Floating Hearts Generator
+        function createHeart() {
+            const container = document.getElementById('heartsContainer');
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+            heart.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            
+            container.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
